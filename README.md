@@ -1,151 +1,550 @@
-# 🦆 SQL Complete Lab — Data Jobs Analysis with MotherDuck
+# 🦆 SQL for Data Analytics: Learning Notes
 
 ![SQL](https://img.shields.io/badge/SQL-DuckDB-FFF000?logo=duckdb&logoColor=black)
 ![MotherDuck](https://img.shields.io/badge/Cloud-MotherDuck-6FC2FF)
-![License](https://img.shields.io/badge/License-MIT-green)
+![Level](https://img.shields.io/badge/Level-Beginner-brightgreen)
 
-Hands-on SQL labs, from basic `SELECT` statements to window functions, run on a real-world **data jobs** dataset hosted on [MotherDuck](https://motherduck.com) (cloud DuckDB). The final project answers one question: **which skills should a Data Analyst learn to get the most in-demand, best-paid jobs?**
+My notes and practice queries from learning SQL on a real-world **data job postings** dataset (`data_jobs`), run in **DuckDB / MotherDuck**.
 
----
-
-## 📑 Table of Contents
-- [Dataset](#-dataset)
-- [Getting Started](#-getting-started)
-- [Repository Structure](#-repository-structure)
-- [Labs](#-labs)
-- [Project](#-project-best-skills-for-data-analysts)
-- [SQL Cheat Sheet](#-sql-cheat-sheet)
-- [Key Takeaways](#-key-takeaways)
-- [Tools Used](#-tools-used)
-
----
-
-## 📊 Dataset
-
-The labs use the public **`data_jobs`** share on MotherDuck: job postings with salaries, companies and required skills.
-
-| Table | Description |
-|---|---|
-| `job_postings_fact` | One row per job posting (title, location, salary, date, remote flag, …) |
-| `company_dim` | Companies that posted jobs |
-| `skills_dim` | Skills catalog (e.g. SQL, Python, Tableau) |
-| `skills_job_dim` | Bridge table linking jobs to their skills |
-
-Full column list: [`docs/schema.md`](docs/schema.md)
-
----
-
-## 🚀 Getting Started
-
-1. Create a free account at [motherduck.com](https://motherduck.com).
-2. Open a new notebook and attach the shared database:
-
-```sql
-ATTACH 'md:_share/data_jobs/87603155-cdc7-4c80-85ad-3a6b0d760d93';
-USE data_jobs;
-SHOW TABLES;
-```
-
-3. Follow the tutorials in [`labs/`](labs/), starting with [Lab 0](labs/00_setup.md), or run the raw files in [`sql/`](sql/).
-
-> You can also use the DuckDB CLI: `duckdb "md:"` and then run the same `ATTACH` statement.
+Each section explains one concept and gives a working example query you can run yourself.
 
 ---
 
 ## 📁 Repository Structure
 
 ```
-SQL-complete-lab/
-├── README.md
-├── LICENSE
-├── docs/
-│   └── schema.md               # Table and column reference
-├── labs/                       # 📘 Step-by-step tutorials (start here)
-│   ├── 00_setup.md … 07_project_analysis.md
-├── sql/                        # Runnable .sql files for each lab
-│   ├── 00_setup.sql            # Attach DB, explore tables
-│   ├── 01_basics.sql           # SELECT, WHERE, ORDER BY, LIMIT
-│   ├── 02_aggregations.sql     # COUNT, AVG, GROUP BY, HAVING
-│   ├── 03_joins.sql            # INNER / LEFT joins across tables
-│   ├── 04_dates_and_case.sql   # Date functions, CASE expressions
-│   ├── 05_subqueries_ctes.sql  # Subqueries and CTEs
-│   ├── 06_window_functions.sql # RANK, ROW_NUMBER, QUALIFY, running totals
-│   └── 07_project_analysis.sql # Final project queries
-└── screenshots/                # Query results from MotherDuck
+.
+├── README.md                 # Concept notes + examples (this file)
+└── sql/
+    └── 01_sql_basics.sql     # All practice queries in one runnable file
 ```
 
----
-
-## 🧪 Labs
-
-Work through the labs **in order**. Each one is a full tutorial with objectives, concept explanations, step-by-step queries, a result screenshot, and **practice exercises with hidden solutions**.
-
-| # | Lab | What you'll learn | Level |
-|---|---|---|---|
-| 0 | [Setup & Exploring](labs/00_setup.md) | `ATTACH`, `SHOW TABLES`, `DESCRIBE`, star schema | 🟢 Beginner |
-| 1 | [SQL Basics](labs/01_basics.md) | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT`, `ILIKE`, `BETWEEN` | 🟢 Beginner |
-| 2 | [Aggregations](labs/02_aggregations.md) | `COUNT`, `AVG`, `GROUP BY`, `HAVING` | 🟢 Beginner |
-| 3 | [Joins](labs/03_joins.md) | `INNER` / `LEFT JOIN`, bridge tables, anti-joins | 🟡 Intermediate |
-| 4 | [Dates & CASE](labs/04_dates_and_case.md) | `DATE_TRUNC`, `EXTRACT`, `CASE WHEN` | 🟡 Intermediate |
-| 5 | [Subqueries & CTEs](labs/05_subqueries_ctes.md) | Nested queries, `WITH`, correlated subqueries | 🟡 Intermediate |
-| 6 | [Window Functions](labs/06_window_functions.md) | `RANK`, `ROW_NUMBER`, `QUALIFY`, `LAG`, running totals | 🔴 Advanced |
-| 7 | [Capstone Project](labs/07_project_analysis.md) | Putting it all together | 🔴 Advanced |
-
-> 💡 **How to use each lab:** read the concepts, run the queries in MotherDuck, then try the exercises before opening the solutions.
-
----
-
-## 🎯 Project: Best Skills for Data Analysts
-
-The capstone ([Lab 7](labs/07_project_analysis.md)) answers 5 questions:
-
-1. What are the top-paying remote Data Analyst jobs?
-2. What skills do those top-paying jobs require?
-3. Which skills are most in demand?
-4. Which skills pay the most on average?
-5. Which skills are both in high demand and well paid?
-
-![Optimal skills](screenshots/07_q5_optimal_skills.png)
-
----
-
-## 📝 SQL Cheat Sheet
-
-```sql
--- Order the clauses are written in
-SELECT    col, AGG(col)         -- what to show
-FROM      table AS t            -- where the data lives
-JOIN      other AS o ON ...     -- combine tables
-WHERE     condition             -- filter rows
-GROUP BY  col                   -- one row per group
-HAVING    AGG(col) > x          -- filter groups
-QUALIFY   window_fn() = 1       -- filter window results (DuckDB)
-ORDER BY  col DESC              -- sort
-LIMIT     n;                    -- cap the rows
-```
-
----
-
-## 💡 Key Takeaways
-- How to work with a **star schema** (fact table, dimensions and a bridge table)
-- Writing multi-table **joins** to connect jobs, companies and skills
-- Using **aggregations**, **CTEs** and **window functions** for analysis
-- DuckDB-specific features such as `QUALIFY` and `ILIKE`
-- Running SQL in the cloud with **MotherDuck** shared databases
-
----
-
-## 🛠 Tools Used
-- **[MotherDuck](https://motherduck.com)**: serverless cloud DuckDB
-- **[DuckDB](https://duckdb.org)**: SQL engine
-- **VS Code**: editing the SQL files
+## 🛠️ Tools Used
+- **[DuckDB](https://duckdb.org) / [MotherDuck](https://motherduck.com)**: SQL engine and database
+- **VS Code**: editor
 - **Git & GitHub**: version control
 
 ---
 
-## 👤 Author
-**Manish Shrestha**
-GitHub: [@manishstha2770](https://github.com/manishstha2770)
+## 📊 Dataset
 
-## 📄 License
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+Main table: **`job_postings_fact`**
+
+| Column | Description |
+|---|---|
+| `job_id` | Unique ID for each posting |
+| `job_title_short` | Job category (e.g. Data Engineer) |
+| `job_title` | Full title as posted |
+| `job_location` | City/state or `'Anywhere'` |
+| `job_via` | Posting platform |
+| `job_schedule_type` | Full-time, Contractor, etc. |
+| `job_work_from_home` | `TRUE` / `FALSE` |
+| `job_country` | Country |
+| `salary_year_avg` | Average yearly salary |
+| `salary_hour_avg` | Average hourly salary |
+
+---
+
+## 📑 Table of Contents
+1. [Database Setup](#1-database-setup)
+2. [SELECT & DISTINCT](#2-select--distinct)
+3. [WHERE & NULL Checks](#3-where--null-checks)
+4. [ORDER BY & LIMIT](#4-order-by--limit)
+5. [SQL Query Order](#5-sql-query-order)
+6. [Comparison Operators](#6-comparison-operators)
+7. [Logical Operators (AND, OR, NOT)](#7-logical-operators-and-or-not)
+8. [BETWEEN & IN](#8-between--in)
+9. [LIKE & Wildcards](#9-like--wildcards)
+10. [Aliases (AS)](#10-aliases-as)
+11. [Arithmetic Operators](#11-arithmetic-operators)
+12. [Aggregate Functions](#12-aggregate-functions)
+13. [GROUP BY](#13-group-by)
+14. [HAVING](#14-having)
+15. [Practice Problems](#15-practice-problems)
+
+---
+
+## 1. Database Setup
+
+Attach the shared dataset in MotherDuck, then explore it:
+
+```sql
+ATTACH 'md:_share/data_jobs/87603155-cdc7-4c80-85ad-3a6b0d760d93';
+USE data_jobs;
+
+SHOW DATABASES;
+
+-- Fully qualified table name: database.schema.table
+SELECT
+    data_jobs.main.job_postings_fact.job_id,
+    data_jobs.main.job_postings_fact.job_location
+FROM data_jobs.main.job_postings_fact
+LIMIT 10;
+```
+
+---
+
+## 2. SELECT & DISTINCT
+
+`DISTINCT` returns only unique values and removes duplicates.
+
+```sql
+-- All rows (duplicates included)
+SELECT job_title_short, job_title
+FROM job_postings_fact;
+
+-- Unique job categories only
+SELECT DISTINCT job_title_short
+FROM job_postings_fact;
+```
+
+---
+
+## 3. WHERE & NULL Checks
+
+`WHERE` filters rows based on a condition.
+
+```sql
+SELECT job_title_short, job_title
+FROM job_postings_fact
+WHERE job_title_short = 'Data Engineer';
+```
+
+Use `IS NULL` / `IS NOT NULL` to check for missing values. You **can't** use `= NULL`.
+
+```sql
+SELECT job_title_short, job_title, salary_year_avg
+FROM job_postings_fact
+WHERE salary_year_avg IS NOT NULL;
+```
+
+---
+
+## 4. ORDER BY & LIMIT
+
+`ORDER BY` sorts results. `ASC` (ascending) is the default and `DESC` is descending.
+
+```sql
+-- Highest salaries first
+SELECT job_title_short, job_location, job_via, salary_year_avg
+FROM job_postings_fact
+ORDER BY salary_year_avg DESC;
+```
+
+`LIMIT` restricts how many rows are returned.
+
+```sql
+-- Top 10 highest-paying Data Engineer jobs
+SELECT job_title_short, job_location, job_via, salary_year_avg
+FROM job_postings_fact
+WHERE job_title_short = 'Data Engineer'
+ORDER BY salary_year_avg DESC
+LIMIT 10;
+```
+
+---
+
+## 5. SQL Query Order
+
+Clauses must be **written** in this order:
+
+```sql
+SELECT   column1, column2, ...
+FROM     table_name
+WHERE    condition
+GROUP BY column
+HAVING   condition
+ORDER BY column1 [ASC | DESC]
+LIMIT    number;
+```
+
+SQL **runs** the clauses in a different order:
+
+```
+FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
+```
+
+That's why aggregates can't go in `WHERE`.
+
+---
+
+## 6. Comparison Operators
+
+| Operator | Meaning |
+|---|---|
+| `=` | Equal to |
+| `!=` or `<>` | Not equal to |
+| `>` / `<` | Greater / less than |
+| `>=` / `<=` | Greater / less than or equal to |
+
+```sql
+-- Equal to
+SELECT job_id, job_title_short, job_location, job_schedule_type
+FROM job_postings_fact
+WHERE job_schedule_type = 'Contractor';
+
+-- Not equal to
+SELECT job_id, job_title_short, job_location, job_schedule_type
+FROM job_postings_fact
+WHERE job_schedule_type <> 'Contractor';
+
+-- Greater than or equal to
+SELECT job_id, job_title_short, salary_year_avg
+FROM job_postings_fact
+WHERE salary_year_avg >= 100000;
+
+-- Boolean columns
+SELECT job_id, job_title_short, job_work_from_home
+FROM job_postings_fact
+WHERE job_work_from_home = TRUE;
+```
+
+---
+
+## 7. Logical Operators (AND, OR, NOT)
+
+| Operator | Returns rows where... |
+|---|---|
+| `AND` | **all** conditions are true |
+| `OR` | **at least one** condition is true |
+| `NOT` | the condition is **false** |
+
+```sql
+-- AND: remote Data Engineer jobs
+SELECT job_id, job_title_short, job_location, salary_year_avg
+FROM job_postings_fact
+WHERE job_title_short = 'Data Engineer'
+  AND job_work_from_home = TRUE;
+
+-- AND: 'Anywhere' location but NOT flagged as work-from-home
+SELECT job_id, job_title_short, job_location
+FROM job_postings_fact
+WHERE job_location = 'Anywhere'
+  AND job_work_from_home = FALSE;
+
+-- OR: either job title
+SELECT job_id, job_title_short, job_location, salary_year_avg
+FROM job_postings_fact
+WHERE job_title_short = 'Data Engineer'
+   OR job_title_short = 'Senior Data Engineer';
+
+-- NOT: on-site jobs only
+SELECT job_id, job_title_short, job_work_from_home
+FROM job_postings_fact
+WHERE NOT job_work_from_home = TRUE;
+
+-- NOT with grouped conditions
+SELECT job_id, job_title_short, job_location
+FROM job_postings_fact
+WHERE NOT (job_location = 'Anywhere' AND job_work_from_home = FALSE);
+```
+
+> ⚠️ `AND` runs before `OR`. Always use parentheses when you mix them.
+
+---
+
+## 8. BETWEEN & IN
+
+`BETWEEN` is **inclusive**, so it includes both end values.
+
+```sql
+SELECT job_id, job_title_short, salary_year_avg
+FROM job_postings_fact
+WHERE salary_year_avg BETWEEN 100000 AND 200000;
+
+-- Same result with comparison operators
+-- (DuckDB allows underscores in numbers for readability)
+SELECT job_id, job_title_short, salary_year_avg
+FROM job_postings_fact
+WHERE salary_year_avg >= 100_000 AND salary_year_avg <= 200_000;
+```
+
+`IN` matches any value in a list. It's a shortcut for several `OR`s.
+
+```sql
+SELECT job_id, job_title_short, job_location, salary_year_avg
+FROM job_postings_fact
+WHERE job_title_short IN ('Data Analyst', 'Data Engineer', 'Senior Data Engineer');
+```
+
+---
+
+## 9. LIKE & Wildcards
+
+`LIKE` is used for pattern matching in text.
+
+| Wildcard | Matches |
+|---|---|
+| `%` | Zero or more characters |
+| `_` | Exactly one character |
+
+```sql
+-- Exact match (same as =)
+SELECT job_id, job_title, job_location
+FROM job_postings_fact
+WHERE job_location LIKE 'Columbus, OH';
+
+-- _ : 'Columbus, ' followed by any 2-character state code
+SELECT job_id, job_title, job_location
+FROM job_postings_fact
+WHERE job_location LIKE 'Columbus, __';
+
+-- % : 'Data Analyst' anywhere in the title
+SELECT job_id, job_title, job_location
+FROM job_postings_fact
+WHERE job_title LIKE '%Data Analyst%';
+```
+
+> 💡 `LIKE` is **case-sensitive** in DuckDB. Use `ILIKE` for a case-insensitive match. `IN` can't do pattern matching, so use `LIKE` with `%` instead.
+
+---
+
+## 10. Aliases (AS)
+
+`AS` renames a column (or table) in the output.
+
+```sql
+SELECT
+    job_id          AS id,
+    job_title       AS job_title_original,
+    job_title_short AS job_category,
+    job_location,
+    job_via         AS job_posting_site
+FROM job_postings_fact
+WHERE job_title LIKE '%Data Analyst%';
+```
+
+---
+
+## 11. Arithmetic Operators
+
+| Operator | Operation |
+|---|---|
+| `+` | Addition |
+| `-` | Subtraction |
+| `*` | Multiplication |
+| `/` | Division |
+| `%` | Modulus (remainder) |
+
+```sql
+-- Addition & subtraction: hourly range of ±$5
+SELECT
+    job_id,
+    job_title_short,
+    salary_hour_avg - 5 AS salary_hour_min,
+    salary_hour_avg,
+    salary_hour_avg + 5 AS salary_hour_max
+FROM job_postings_fact
+WHERE salary_hour_avg IS NOT NULL;
+
+-- Multiplication: range of -20% / +20%
+SELECT
+    job_id,
+    job_title_short,
+    salary_hour_avg * 0.8 AS salary_hour_min,
+    salary_hour_avg,
+    salary_hour_avg * 1.2 AS salary_hour_max
+FROM job_postings_fact
+WHERE salary_hour_avg IS NOT NULL;
+
+-- Division: yearly salary to hourly (52 weeks × 40 hours)
+SELECT
+    job_id,
+    job_title_short,
+    salary_hour_avg,
+    salary_year_avg / (52 * 40) AS hourly_from_yearly
+FROM job_postings_fact
+WHERE salary_year_avg IS NOT NULL;
+
+-- Modulus: salaries that are an exact multiple of 1,000
+SELECT
+    job_id,
+    job_title_short,
+    salary_year_avg,
+    salary_year_avg % 1000 AS remainder
+FROM job_postings_fact
+WHERE salary_year_avg IS NOT NULL
+  AND salary_year_avg % 1000 = 0;
+```
+
+---
+
+## 12. Aggregate Functions
+
+Aggregates take many rows and return **one value**. All of them ignore `NULL`s **except `COUNT(*)`**.
+
+| Function | Returns |
+|---|---|
+| `COUNT(*)` | Number of rows |
+| `COUNT(column)` | Number of non-NULL values |
+| `COUNT(DISTINCT column)` | Number of unique non-NULL values |
+| `SUM()` | Total |
+| `AVG()` | Average |
+| `MIN()` / `MAX()` | Smallest / largest value |
+| `MEDIAN()` | Middle value |
+
+```sql
+-- All Data Engineer postings
+SELECT COUNT(*)
+FROM job_postings_fact
+WHERE job_title_short = 'Data Engineer';
+
+-- Only Data Engineer postings that list a salary
+SELECT COUNT(salary_year_avg)
+FROM job_postings_fact
+WHERE job_title_short = 'Data Engineer';
+
+-- How many unique job categories?
+SELECT COUNT(DISTINCT job_title_short)
+FROM job_postings_fact;
+
+-- SUM / COUNT gives the same result as AVG
+SELECT
+    SUM(salary_year_avg) / COUNT(salary_year_avg) AS manual_avg,
+    AVG(salary_year_avg)                          AS avg_salary
+FROM job_postings_fact;
+```
+
+> 💡 `SELECT DISTINCT job_title_short` **lists** the unique values. `COUNT(DISTINCT job_title_short)` **counts** them.
+
+---
+
+## 13. GROUP BY
+
+`GROUP BY` groups rows that share a value into summary rows, for example "average salary per job title".
+
+```sql
+-- Salary stats per country and job title
+SELECT
+    job_country,
+    job_title_short,
+    MIN(salary_year_avg) AS min_salary,
+    AVG(salary_year_avg) AS avg_salary,
+    MAX(salary_year_avg) AS max_salary
+FROM job_postings_fact
+GROUP BY job_country, job_title_short
+ORDER BY avg_salary DESC;
+
+-- Average vs median salary per job title
+SELECT
+    job_title_short,
+    AVG(salary_year_avg)    AS avg_salary,
+    MEDIAN(salary_year_avg) AS med_salary,
+    MAX(salary_year_avg)    AS max_salary
+FROM job_postings_fact
+GROUP BY job_title_short
+ORDER BY avg_salary DESC;
+```
+
+> 💡 Every column in `SELECT` must either be in `GROUP BY` or be inside an aggregate function.
+
+---
+
+## 14. HAVING
+
+`HAVING` filters **groups** after aggregation. You need it because aggregate functions can't go in `WHERE`.
+
+| `WHERE` | `HAVING` |
+|---|---|
+| Filters rows | Filters groups |
+| Runs before `GROUP BY` | Runs after `GROUP BY` |
+| No aggregates | Aggregates allowed |
+
+```sql
+SELECT
+    job_title_short,
+    AVG(salary_year_avg)    AS avg_salary,
+    MEDIAN(salary_year_avg) AS med_salary,
+    MAX(salary_year_avg)    AS max_salary
+FROM job_postings_fact
+GROUP BY job_title_short
+HAVING MEDIAN(salary_year_avg) > 100_000
+ORDER BY avg_salary DESC;
+
+-- DuckDB also lets you use the column alias in HAVING
+SELECT
+    job_title_short,
+    AVG(salary_year_avg)    AS avg_salary,
+    MEDIAN(salary_year_avg) AS med_salary
+FROM job_postings_fact
+GROUP BY job_title_short
+HAVING med_salary > 100_000
+ORDER BY avg_salary DESC;
+```
+
+> ⚠️ Using an alias in `HAVING` works in DuckDB but not in every database (PostgreSQL doesn't allow it, for example).
+
+---
+
+## 15. Practice Problems
+
+### Problem 1: Filtered job search
+
+**Requirements:**
+- Get job details for **Data Engineer** or **Data Analyst** positions
+- Data Engineer: salary **$75K – $100K**
+- Data Analyst: salary **$100K – $125K** (higher, because of extra DE skills)
+- Location must be **Bentonville, AR**, **San Diego, CA**, or **remote**
+
+```sql
+SELECT
+    job_id,
+    job_title_short,
+    job_location,
+    job_via,
+    salary_year_avg
+FROM job_postings_fact
+WHERE (
+        (job_title_short = 'Data Engineer' AND salary_year_avg BETWEEN 75000 AND 100000)
+     OR (job_title_short = 'Data Analyst'  AND salary_year_avg BETWEEN 100000 AND 125000)
+      )
+  AND (
+        job_location IN ('Bentonville, AR', 'San Diego, CA')
+     OR job_work_from_home = TRUE
+      )
+ORDER BY salary_year_avg DESC;
+```
+
+### Problem 2: Non-senior engineering roles
+
+**Requirements:**
+- Job titles containing **'Data'** or **'Software'**
+- Title must also contain **'Engineer'**
+- Exclude titles containing **'Senior'** or **'Sr'**
+- Return job ID, title, location, and platform with clear column names
+
+```sql
+SELECT
+    job_id       AS id,
+    job_title,
+    job_title_short,
+    job_location AS location,
+    job_via      AS platform
+FROM job_postings_fact
+WHERE (job_title LIKE '%Data%' OR job_title LIKE '%Software%')
+  AND job_title LIKE '%Engineer%'
+  AND NOT (job_title LIKE '%Senior%' OR job_title LIKE '%Sr%');
+```
+
+**🧠 Lessons learned:**
+- `LIKE 'Data'` without `%` only matches the exact text "Data". Wrap it in `%` to match it anywhere in the title.
+- Writing `AND NOT a OR b` without parentheses gives the wrong result, because SQL reads it as `(... AND NOT a) OR b`. Wrap the excluded conditions: `AND NOT (a OR b)`.
+
+---
+
+## ▶️ How to Run
+1. Install [DuckDB](https://duckdb.org) or sign in to [MotherDuck](https://motherduck.com).
+2. Attach the `data_jobs` database (see [Database Setup](#1-database-setup)).
+3. Open [`sql/01_sql_basics.sql`](sql/01_sql_basics.sql) in VS Code or a MotherDuck notebook and run the queries one at a time.
+
+## 💡 Key Takeaways
+- Clauses are written in one order and run in another
+- Use `IS NULL`, not `= NULL`
+- Use parentheses whenever you mix `AND` / `OR`
+- Use `WHERE` to filter rows and `HAVING` to filter groups
+- Aggregates ignore `NULL`s, except `COUNT(*)`
+
+---
+
+## 👤 Author
+**Manish Shrestha**: [@manishstha2770](https://github.com/manishstha2770)
