@@ -63,7 +63,6 @@ Main table: **`job_postings_fact`**
 
 Attach the shared dataset in MotherDuck, then explore it:
 
-```sql
 ATTACH 'md:_share/data_jobs/87603155-cdc7-4c80-85ad-3a6b0d760d93';
 USE data_jobs;
 
@@ -75,7 +74,7 @@ SELECT
     data_jobs.main.job_postings_fact.job_location
 FROM data_jobs.main.job_postings_fact
 LIMIT 10;
-```
+
 
 ---
 
@@ -83,7 +82,7 @@ LIMIT 10;
 
 `DISTINCT` returns only unique values and removes duplicates.
 
-```sql
+
 -- All rows (duplicates included)
 SELECT job_title_short, job_title
 FROM job_postings_fact;
@@ -91,7 +90,7 @@ FROM job_postings_fact;
 -- Unique job categories only
 SELECT DISTINCT job_title_short
 FROM job_postings_fact;
-```
+
 
 ---
 
@@ -99,19 +98,18 @@ FROM job_postings_fact;
 
 `WHERE` filters rows based on a condition.
 
-```sql
+
 SELECT job_title_short, job_title
 FROM job_postings_fact
 WHERE job_title_short = 'Data Engineer';
-```
+
 
 Use `IS NULL` / `IS NOT NULL` to check for missing values. You **can't** use `= NULL`.
 
-```sql
 SELECT job_title_short, job_title, salary_year_avg
 FROM job_postings_fact
 WHERE salary_year_avg IS NOT NULL;
-```
+
 
 ---
 
@@ -119,23 +117,23 @@ WHERE salary_year_avg IS NOT NULL;
 
 `ORDER BY` sorts results. `ASC` (ascending) is the default and `DESC` is descending.
 
-```sql
+
 -- Highest salaries first
 SELECT job_title_short, job_location, job_via, salary_year_avg
 FROM job_postings_fact
 ORDER BY salary_year_avg DESC;
-```
+
 
 `LIMIT` restricts how many rows are returned.
 
-```sql
+
 -- Top 10 highest-paying Data Engineer jobs
 SELECT job_title_short, job_location, job_via, salary_year_avg
 FROM job_postings_fact
 WHERE job_title_short = 'Data Engineer'
 ORDER BY salary_year_avg DESC
 LIMIT 10;
-```
+
 
 ---
 
@@ -143,7 +141,6 @@ LIMIT 10;
 
 Clauses must be **written** in this order:
 
-```sql
 SELECT   column1, column2, ...
 FROM     table_name
 WHERE    condition
@@ -151,13 +148,12 @@ GROUP BY column
 HAVING   condition
 ORDER BY column1 [ASC | DESC]
 LIMIT    number;
-```
+
 
 SQL **runs** the clauses in a different order:
 
-```
 FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT
-```
+
 
 That's why aggregates can't go in `WHERE`.
 
@@ -172,7 +168,7 @@ That's why aggregates can't go in `WHERE`.
 | `>` / `<` | Greater / less than |
 | `>=` / `<=` | Greater / less than or equal to |
 
-```sql
+
 -- Equal to
 SELECT job_id, job_title_short, job_location, job_schedule_type
 FROM job_postings_fact
@@ -192,7 +188,7 @@ WHERE salary_year_avg >= 100000;
 SELECT job_id, job_title_short, job_work_from_home
 FROM job_postings_fact
 WHERE job_work_from_home = TRUE;
-```
+
 
 ---
 
@@ -204,7 +200,7 @@ WHERE job_work_from_home = TRUE;
 | `OR` | **at least one** condition is true |
 | `NOT` | the condition is **false** |
 
-```sql
+
 -- AND: remote Data Engineer jobs
 SELECT job_id, job_title_short, job_location, salary_year_avg
 FROM job_postings_fact
@@ -232,9 +228,9 @@ WHERE NOT job_work_from_home = TRUE;
 SELECT job_id, job_title_short, job_location
 FROM job_postings_fact
 WHERE NOT (job_location = 'Anywhere' AND job_work_from_home = FALSE);
-```
 
-> ⚠️ `AND` runs before `OR`. Always use parentheses when you mix them.
+
+>  `AND` runs before `OR`. Always use parentheses when you mix them.
 
 ---
 
@@ -242,7 +238,7 @@ WHERE NOT (job_location = 'Anywhere' AND job_work_from_home = FALSE);
 
 `BETWEEN` is **inclusive**, so it includes both end values.
 
-```sql
+
 SELECT job_id, job_title_short, salary_year_avg
 FROM job_postings_fact
 WHERE salary_year_avg BETWEEN 100000 AND 200000;
@@ -252,15 +248,14 @@ WHERE salary_year_avg BETWEEN 100000 AND 200000;
 SELECT job_id, job_title_short, salary_year_avg
 FROM job_postings_fact
 WHERE salary_year_avg >= 100_000 AND salary_year_avg <= 200_000;
-```
+
 
 `IN` matches any value in a list. It's a shortcut for several `OR`s.
 
-```sql
 SELECT job_id, job_title_short, job_location, salary_year_avg
 FROM job_postings_fact
 WHERE job_title_short IN ('Data Analyst', 'Data Engineer', 'Senior Data Engineer');
-```
+
 
 ---
 
@@ -273,7 +268,7 @@ WHERE job_title_short IN ('Data Analyst', 'Data Engineer', 'Senior Data Engineer
 | `%` | Zero or more characters |
 | `_` | Exactly one character |
 
-```sql
+
 -- Exact match (same as =)
 SELECT job_id, job_title, job_location
 FROM job_postings_fact
@@ -288,7 +283,7 @@ WHERE job_location LIKE 'Columbus, __';
 SELECT job_id, job_title, job_location
 FROM job_postings_fact
 WHERE job_title LIKE '%Data Analyst%';
-```
+
 
 > 💡 `LIKE` is **case-sensitive** in DuckDB. Use `ILIKE` for a case-insensitive match. `IN` can't do pattern matching, so use `LIKE` with `%` instead.
 
@@ -298,7 +293,7 @@ WHERE job_title LIKE '%Data Analyst%';
 
 `AS` renames a column (or table) in the output.
 
-```sql
+
 SELECT
     job_id          AS id,
     job_title       AS job_title_original,
@@ -307,7 +302,7 @@ SELECT
     job_via         AS job_posting_site
 FROM job_postings_fact
 WHERE job_title LIKE '%Data Analyst%';
-```
+
 
 ---
 
@@ -321,7 +316,7 @@ WHERE job_title LIKE '%Data Analyst%';
 | `/` | Division |
 | `%` | Modulus (remainder) |
 
-```sql
+
 -- Addition & subtraction: hourly range of ±$5
 SELECT
     job_id,
@@ -360,7 +355,7 @@ SELECT
 FROM job_postings_fact
 WHERE salary_year_avg IS NOT NULL
   AND salary_year_avg % 1000 = 0;
-```
+
 
 ---
 
@@ -378,7 +373,7 @@ Aggregates take many rows and return **one value**. All of them ignore `NULL`s *
 | `MIN()` / `MAX()` | Smallest / largest value |
 | `MEDIAN()` | Middle value |
 
-```sql
+
 -- All Data Engineer postings
 SELECT COUNT(*)
 FROM job_postings_fact
@@ -400,15 +395,15 @@ SELECT
 FROM job_postings_fact;
 ```
 
-> 💡 `SELECT DISTINCT job_title_short` **lists** the unique values. `COUNT(DISTINCT job_title_short)` **counts** them.
+> `SELECT DISTINCT job_title_short` **lists** the unique values. `COUNT(DISTINCT job_title_short)` **counts** them.
 
----
+
 
 ## 13. GROUP BY
 
 `GROUP BY` groups rows that share a value into summary rows, for example "average salary per job title".
 
-```sql
+
 -- Salary stats per country and job title
 SELECT
     job_country,
@@ -429,9 +424,8 @@ SELECT
 FROM job_postings_fact
 GROUP BY job_title_short
 ORDER BY avg_salary DESC;
-```
 
-> 💡 Every column in `SELECT` must either be in `GROUP BY` or be inside an aggregate function.
+> Every column in `SELECT` must either be in `GROUP BY` or be inside an aggregate function.
 
 ---
 
@@ -445,7 +439,7 @@ ORDER BY avg_salary DESC;
 | Runs before `GROUP BY` | Runs after `GROUP BY` |
 | No aggregates | Aggregates allowed |
 
-```sql
+
 SELECT
     job_title_short,
     AVG(salary_year_avg)    AS avg_salary,
@@ -465,24 +459,24 @@ FROM job_postings_fact
 GROUP BY job_title_short
 HAVING med_salary > 100_000
 ORDER BY avg_salary DESC;
-```
 
-> ⚠️ Using an alias in `HAVING` works in DuckDB but not in every database (PostgreSQL doesn't allow it, for example).
+
+>  Using an alias in `HAVING` works in DuckDB but not in every database (PostgreSQL doesn't allow it, for example).
 
 ---
 
 ## 15. Running SQL in VS Code
 
-```sql
+sql
 SELECT 42 as answer;
-```
+
 
 ---
 
 ## 16. Data Modeling
 
-```sql
-/*
+sql
+
 SELECT 
  *
 FROM
@@ -497,7 +491,7 @@ FROM
     company_dim
 WHERE
     name IN ('Facebook', 'Meta');
-*/
+
 
 SELECT
     *
@@ -508,14 +502,13 @@ LIMIT 5;
 SELECT *
 FROM
     information_schema.tables;
-```
 
----
+
+
 
 ## 17. Joins
 
-```sql
-/*
+
 
 SELECT 
   jpf.*,
@@ -612,9 +605,9 @@ LIMIT 10;
 SELECT *
 FROM data_jobs.skills_dim
 LIMIT 10;
-```
 
----
+
+
 
 ## 18. Practice Problems
 
@@ -626,7 +619,7 @@ LIMIT 10;
 - Data Analyst: salary **$100K – $125K** (higher, because of extra DE skills)
 - Location must be **Bentonville, AR**, **San Diego, CA**, or **remote**
 
-```sql
+
 SELECT
     job_id,
     job_title_short,
@@ -643,7 +636,7 @@ WHERE (
      OR job_work_from_home = TRUE
       )
 ORDER BY salary_year_avg DESC;
-```
+
 
 ### Problem 2: Non-senior engineering roles
 
@@ -653,7 +646,7 @@ ORDER BY salary_year_avg DESC;
 - Exclude titles containing **'Senior'** or **'Sr'**
 - Return job ID, title, location, and platform with clear column names
 
-```sql
+
 SELECT
     job_id       AS id,
     job_title,
@@ -664,20 +657,20 @@ FROM job_postings_fact
 WHERE (job_title LIKE '%Data%' OR job_title LIKE '%Software%')
   AND job_title LIKE '%Engineer%'
   AND NOT (job_title LIKE '%Senior%' OR job_title LIKE '%Sr%');
-```
 
-**🧠 Lessons learned:**
+
+Lessons learned:**
 - `LIKE 'Data'` without `%` only matches the exact text "Data". Wrap it in `%` to match it anywhere in the title.
 - Writing `AND NOT a OR b` without parentheses gives the wrong result, because SQL reads it as `(... AND NOT a) OR b`. Wrap the excluded conditions: `AND NOT (a OR b)`.
 
----
+
 
 ## ▶️ How to Run
 1. Install [DuckDB](https://duckdb.org) or sign in to [MotherDuck](https://motherduck.com).
 2. Attach the `data_jobs` database (see [Database Setup](#1-database-setup)).
 3. Open [`sql/01_sql_basics.sql`](sql/01_sql_basics.sql) in VS Code or a MotherDuck notebook and run the queries one at a time.
 
-## 💡 Key Takeaways
+## Key Takeaways
 - Clauses are written in one order and run in another
 - Use `IS NULL`, not `= NULL`
 - Use parentheses whenever you mix `AND` / `OR`
@@ -686,5 +679,5 @@ WHERE (job_title LIKE '%Data%' OR job_title LIKE '%Software%')
 
 ---
 
-## 👤 Author
+## Author
 **Manish Shrestha**: [@manishstha2770](https://github.com/manishstha2770)
