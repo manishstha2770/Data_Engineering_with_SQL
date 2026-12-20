@@ -10,14 +10,6 @@ Each section explains one concept and gives a working example query you can run 
 
 ---
 
-## 📁 Repository Structure
-
-```
-.
-├── README.md                 # Concept notes + examples (this file)
-└── sql/
-    └── 01_sql_basics.sql     # All practice queries in one runnable file
-```
 
 ## 🛠️ Tools Used
 - **[DuckDB](https://duckdb.org) / [MotherDuck](https://motherduck.com)**: SQL engine and database
