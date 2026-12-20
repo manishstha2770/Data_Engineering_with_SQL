@@ -1,4 +1,4 @@
-# 🦆 SQL for Data Analytics: Learning Notes
+# 🦆 SQL for Data Analytics:
 
 ![SQL](https://img.shields.io/badge/SQL-DuckDB-FFF000?logo=duckdb&logoColor=black)
 ![MotherDuck](https://img.shields.io/badge/Cloud-MotherDuck-6FC2FF)
