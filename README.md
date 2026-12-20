@@ -69,6 +69,7 @@ USE data_jobs;
 SHOW DATABASES;
 
 -- Fully qualified table name: database.schema.table
+
 SELECT
     data_jobs.main.job_postings_fact.job_id,
     data_jobs.main.job_postings_fact.job_location
@@ -84,6 +85,7 @@ LIMIT 10;
 
 
 -- All rows (duplicates included)
+
 SELECT job_title_short, job_title
 FROM job_postings_fact;
 
