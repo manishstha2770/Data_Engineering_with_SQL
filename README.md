@@ -13,7 +13,8 @@ Hands-on SQL labs, from basic `SELECT` statements to window functions, run on a 
 - [Getting Started](#-getting-started)
 - [Repository Structure](#-repository-structure)
 - [Labs](#-labs)
-- [Project: Data Analyst Skills](#-project-best-skills-for-data-analysts)
+- [Project](#-project-best-skills-for-data-analysts)
+- [SQL Cheat Sheet](#-sql-cheat-sheet)
 - [Key Takeaways](#-key-takeaways)
 - [Tools Used](#-tools-used)
 
@@ -45,7 +46,7 @@ USE data_jobs;
 SHOW TABLES;
 ```
 
-3. Run the files in [`sql/`](sql/) in order.
+3. Follow the tutorials in [`labs/`](labs/), starting with [Lab 0](labs/00_setup.md), or run the raw files in [`sql/`](sql/).
 
 > You can also use the DuckDB CLI: `duckdb "md:"` and then run the same `ATTACH` statement.
 
@@ -59,7 +60,9 @@ SQL-complete-lab/
 ├── LICENSE
 ├── docs/
 │   └── schema.md               # Table and column reference
-├── sql/
+├── labs/                       # 📘 Step-by-step tutorials (start here)
+│   ├── 00_setup.md … 07_project_analysis.md
+├── sql/                        # Runnable .sql files for each lab
 │   ├── 00_setup.sql            # Attach DB, explore tables
 │   ├── 01_basics.sql           # SELECT, WHERE, ORDER BY, LIMIT
 │   ├── 02_aggregations.sql     # COUNT, AVG, GROUP BY, HAVING
@@ -75,68 +78,51 @@ SQL-complete-lab/
 
 ## 🧪 Labs
 
-### Lab 0: Setup
-Attach the shared database, list the tables, and count rows in each.
-📄 [`sql/00_setup.sql`](sql/00_setup.sql)
+Work through the labs **in order**. Each one is a full tutorial with objectives, concept explanations, step-by-step queries, a result screenshot, and **practice exercises with hidden solutions**.
 
-![Setup](screenshots/00_setup.png)
+| # | Lab | What you'll learn | Level |
+|---|---|---|---|
+| 0 | [Setup & Exploring](labs/00_setup.md) | `ATTACH`, `SHOW TABLES`, `DESCRIBE`, star schema | 🟢 Beginner |
+| 1 | [SQL Basics](labs/01_basics.md) | `SELECT`, `WHERE`, `ORDER BY`, `LIMIT`, `ILIKE`, `BETWEEN` | 🟢 Beginner |
+| 2 | [Aggregations](labs/02_aggregations.md) | `COUNT`, `AVG`, `GROUP BY`, `HAVING` | 🟢 Beginner |
+| 3 | [Joins](labs/03_joins.md) | `INNER` / `LEFT JOIN`, bridge tables, anti-joins | 🟡 Intermediate |
+| 4 | [Dates & CASE](labs/04_dates_and_case.md) | `DATE_TRUNC`, `EXTRACT`, `CASE WHEN` | 🟡 Intermediate |
+| 5 | [Subqueries & CTEs](labs/05_subqueries_ctes.md) | Nested queries, `WITH`, correlated subqueries | 🟡 Intermediate |
+| 6 | [Window Functions](labs/06_window_functions.md) | `RANK`, `ROW_NUMBER`, `QUALIFY`, `LAG`, running totals | 🔴 Advanced |
+| 7 | [Capstone Project](labs/07_project_analysis.md) | Putting it all together | 🔴 Advanced |
 
-### Lab 1: Basics
-Filtering, sorting, `DISTINCT`, `ILIKE` pattern matching and `BETWEEN`.
-📄 [`sql/01_basics.sql`](sql/01_basics.sql)
-
-![Basics](screenshots/01_basics.png)
-
-### Lab 2: Aggregations
-Postings and salary statistics per role, plus `HAVING` filters on groups.
-📄 [`sql/02_aggregations.sql`](sql/02_aggregations.sql)
-
-![Aggregations](screenshots/02_aggregations.png)
-
-### Lab 3: Joins
-Joining the fact table to companies and skills through the bridge table.
-📄 [`sql/03_joins.sql`](sql/03_joins.sql)
-
-![Joins](screenshots/03_joins.png)
-
-### Lab 4: Dates & CASE
-Monthly posting trends with `DATE_TRUNC`, and salary and location buckets with `CASE`.
-📄 [`sql/04_dates_and_case.sql`](sql/04_dates_and_case.sql)
-
-![Dates and CASE](screenshots/04_dates_and_case.png)
-
-### Lab 5: Subqueries & CTEs
-Nested queries, correlated subqueries and `WITH` clauses for readable logic.
-📄 [`sql/05_subqueries_ctes.sql`](sql/05_subqueries_ctes.sql)
-
-![Subqueries and CTEs](screenshots/05_subqueries_ctes.png)
-
-### Lab 6: Window Functions
-Top-N per group with `RANK()`, DuckDB's `QUALIFY`, and running totals.
-📄 [`sql/06_window_functions.sql`](sql/06_window_functions.sql)
-
-![Window Functions](screenshots/06_window_functions.png)
+> 💡 **How to use each lab:** read the concepts, run the queries in MotherDuck, then try the exercises before opening the solutions.
 
 ---
 
 ## 🎯 Project: Best Skills for Data Analysts
 
-📄 [`sql/07_project_analysis.sql`](sql/07_project_analysis.sql)
+The capstone ([Lab 7](labs/07_project_analysis.md)) answers 5 questions:
 
-| # | Question | Screenshot |
-|---|---|---|
-| 1 | What are the top-paying remote Data Analyst jobs? | ![Q1](screenshots/07_q1_top_paying_jobs.png) |
-| 2 | What skills do those top-paying jobs require? | ![Q2](screenshots/07_q2_top_paying_skills.png) |
-| 3 | Which skills are most in demand? | ![Q3](screenshots/07_q3_in_demand_skills.png) |
-| 4 | Which skills pay the most on average? | ![Q4](screenshots/07_q4_skill_salary.png) |
-| 5 | Which skills are both in high demand and well paid? | ![Q5](screenshots/07_q5_optimal_skills.png) |
+1. What are the top-paying remote Data Analyst jobs?
+2. What skills do those top-paying jobs require?
+3. Which skills are most in demand?
+4. Which skills pay the most on average?
+5. Which skills are both in high demand and well paid?
 
-### Findings
-<!-- Fill these in from your own query results -->
-- **Top-paying jobs:** _…_
-- **Most in-demand skills:** _…_
-- **Highest-paying skills:** _…_
-- **Best skills to learn:** _…_
+![Optimal skills](screenshots/07_q5_optimal_skills.png)
+
+---
+
+## 📝 SQL Cheat Sheet
+
+```sql
+-- Order the clauses are written in
+SELECT    col, AGG(col)         -- what to show
+FROM      table AS t            -- where the data lives
+JOIN      other AS o ON ...     -- combine tables
+WHERE     condition             -- filter rows
+GROUP BY  col                   -- one row per group
+HAVING    AGG(col) > x          -- filter groups
+QUALIFY   window_fn() = 1       -- filter window results (DuckDB)
+ORDER BY  col DESC              -- sort
+LIMIT     n;                    -- cap the rows
+```
 
 ---
 
