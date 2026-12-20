@@ -53,8 +53,8 @@ Main table: **`job_postings_fact`**
 13. [GROUP BY](#13-group-by)
 14. [HAVING](#14-having)
 15. [Running SQL in VS Code](#15-running-sql-in-vs-code)
-16. [Data Modeling (Fact & Dimension Tables)](#16-data-modeling-fact--dimension-tables)
-17. [JOINs](#17-joins)
+16. [Data Modeling](#16-data-modeling)
+17. [Joins](#17-joins)
 18. [Practice Problems](#18-practice-problems)
 
 ---
@@ -473,113 +473,145 @@ ORDER BY avg_salary DESC;
 
 ## 15. Running SQL in VS Code
 
-You can run DuckDB queries straight from VS Code instead of the MotherDuck UI. A one-line query is enough to check that the connection works:
-
 ```sql
-SELECT 42 AS answer;
+SELECT 42 as answer;
 ```
 
 ---
 
-## 16. Data Modeling (Fact & Dimension Tables)
-
-The `data_jobs` database uses a **star schema**:
-
-| Table type | What it holds | Examples |
-|---|---|---|
-| **Fact** table | Events or measurements (one row per job posting) | `job_postings_fact` |
-| **Dimension** table | Descriptive details that facts point to | `company_dim`, `skills_dim` |
-| **Bridge** table | Links many-to-many relationships | `skills_job_dim` (jobs ↔ skills) |
-
-Fact tables connect to dimension tables through **keys**, for example `job_postings_fact.company_id` → `company_dim.company_id`.
+## 16. Data Modeling
 
 ```sql
--- See every table in the database
-SELECT *
-FROM information_schema.tables;
-
--- Peek at the dimension tables
-SELECT *
-FROM company_dim
+/*
+SELECT 
+ *
+FROM
+   company_dim
 LIMIT 10;
 
-SELECT *
-FROM skills_dim
+
+
+SELECT
+    *
+FROM
+    company_dim
+WHERE
+    name IN ('Facebook', 'Meta');
+*/
+
+SELECT
+    *
+FROM
+    skills_dim
 LIMIT 5;
 
--- Look up specific companies
 SELECT *
-FROM company_dim
-WHERE name IN ('Facebook', 'Meta');
+FROM
+    information_schema.tables;
 ```
 
 ---
 
-## 17. JOINs
-
-A `JOIN` combines rows from two tables using a matching column. Table aliases (`jpf`, `cd`) keep the query short.
-
-| JOIN type | Returns |
-|---|---|
-| `LEFT JOIN` | All rows from the **left** table, plus matches from the right (`NULL` if no match) |
-| `RIGHT JOIN` | All rows from the **right** table, plus matches from the left |
-| `INNER JOIN` | Only rows that match in **both** tables |
-| `FULL OUTER JOIN` | **All** rows from both tables, matched where possible |
+## 17. Joins
 
 ```sql
--- LEFT JOIN: every job posting, with its company name if there is one
-SELECT
-    jpf.job_id,
-    jpf.job_title_short,
-    cd.company_id,
-    cd.name AS company_name,
-    jpf.job_location
-FROM data_jobs.job_postings_fact AS jpf
+/*
+
+SELECT 
+  jpf.*,
+  cd.*
+FROM
+   data_jobs.job_postings_fact AS jpf
 LEFT JOIN data_jobs.company_dim AS cd
     ON jpf.company_id = cd.company_id
 LIMIT 10;
 
--- RIGHT JOIN: every company, even ones with no postings
-SELECT
-    jpf.job_id,
-    jpf.job_title_short,
-    cd.company_id,
-    cd.name AS company_name,
-    jpf.job_location
-FROM data_jobs.job_postings_fact AS jpf
+
+
+SELECT 
+  jpf.job_id,
+  jpf.job_title_short,
+  cd.company_id,
+  cd.name AS company_name,
+  jpf.job_location
+FROM
+   data_jobs.job_postings_fact AS jpf
+LEFT JOIN data_jobs.company_dim AS cd
+    ON jpf.company_id = cd.company_id
+LIMIT 10;
+
+
+SELECT 
+ COUNT(*) 
+FROM
+   data_jobs.job_postings_fact AS jpf
+
+
+
+SELECT 
+  jpf.job_id,
+  jpf.job_title_short,
+  cd.company_id,
+  cd.name AS company_name,
+  jpf.job_location
+FROM
+  data_jobs.job_postings_fact AS jpf
+LEFT JOIN data_jobs.company_dim AS cd
+  ON jpf.company_id = cd.company_id;
+
+--OUTER JOIN
+
+SELECT 
+  jpf.job_id,
+  jpf.job_title_short,
+  cd.company_id,
+  cd.name AS company_name,
+  jpf.job_location
+FROM
+  data_jobs.job_postings_fact AS jpf
 RIGHT JOIN data_jobs.company_dim AS cd
-    ON jpf.company_id = cd.company_id;
+  ON jpf.company_id = cd.company_id;
 
--- INNER JOIN: only postings that match a company
-SELECT
-    jpf.job_id,
-    jpf.job_title_short,
-    cd.company_id,
-    cd.name AS company_name,
-    jpf.job_location
-FROM data_jobs.job_postings_fact AS jpf
+
+-- INNER JOIN
+
+-- return rows when matched between two tables
+
+SELECT 
+  jpf.job_id,
+  jpf.job_title_short,
+  cd.company_id,
+  cd.name AS company_name,
+  jpf.job_location
+FROM
+  data_jobs.job_postings_fact AS jpf
 INNER JOIN data_jobs.company_dim AS cd
-    ON jpf.company_id = cd.company_id;
+  ON jpf.company_id = cd.company_id;
+*/
 
--- FULL OUTER JOIN: check data completeness between the two tables
-SELECT
-    jpf.job_id,
-    jpf.job_title_short,
-    cd.company_id,
-    cd.name AS company_name,
-    jpf.job_location
-FROM data_jobs.job_postings_fact AS jpf
+-- FULL OUTER JOIN
+
+-- checking for data completeness between two tables
+
+SELECT 
+  jpf.job_id,
+  jpf.job_title_short,
+  cd.company_id,
+  cd.name AS company_name,
+  jpf.job_location
+FROM
+  data_jobs.job_postings_fact AS jpf
 FULL OUTER JOIN data_jobs.company_dim AS cd
-    ON jpf.company_id = cd.company_id;
-```
+  ON jpf.company_id = cd.company_id;
 
-> 💡 Compare `COUNT(*)` on the fact table with the row count of a `LEFT JOIN`. If the join returns more rows, the join key isn't unique in the right table.
 
-Next up: the skills tables, which need a join through the `skills_job_dim` bridge table.
+SELECT *
+FROM data_jobs.skills_job_dim
+LIMIT 10;
 
-```sql
-SELECT * FROM data_jobs.skills_job_dim LIMIT 10;
-SELECT * FROM data_jobs.skills_dim LIMIT 10;
+SELECT *
+FROM data_jobs.skills_dim
+LIMIT 10;
 ```
 
 ---
@@ -651,8 +683,6 @@ WHERE (job_title LIKE '%Data%' OR job_title LIKE '%Software%')
 - Use parentheses whenever you mix `AND` / `OR`
 - Use `WHERE` to filter rows and `HAVING` to filter groups
 - Aggregates ignore `NULL`s, except `COUNT(*)`
-- Fact tables hold events and dimension tables describe them; JOINs connect the two
-- Pick the JOIN type by which unmatched rows you want to keep
 
 ---
 
